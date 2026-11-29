@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use LaravelBackendToolkit\OdooSync\Clients\OdooApiClient;
 use LaravelBackendToolkit\OdooSync\Support\OdooResponseParser;
-use PHPUnit\Framework\TestCase;
+use LaravelBackendToolkit\OdooSync\Tests\TestCase;
 
 class OdooApiClientTest extends TestCase
 {
