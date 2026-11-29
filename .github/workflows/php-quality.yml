@@ -1,4 +1,3 @@
-
 name: PHP Code Quality
 
 on:
@@ -42,6 +41,14 @@ jobs:
 
       - name: Verify PHP code style
         run: vendor/bin/pint --test modules/odoo-sync
+
+      - name: Inspect service provider file
+        run: |
+          echo "First 16 bytes:"
+          od -An -tx1 -N16 modules/odoo-sync/OdooSyncServiceProvider.php
+
+          echo "First 8 lines:"
+          sed -n '1,8l' modules/odoo-sync/OdooSyncServiceProvider.php
 
       - name: Run PHPUnit tests
         run: vendor/bin/phpunit
