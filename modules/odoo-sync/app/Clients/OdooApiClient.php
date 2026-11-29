@@ -48,16 +48,18 @@ class OdooApiClient
     ): array {
         $endpoint = trim($endpoint);
 
-        if (
-            $endpoint === ''
-            || str_starts_with($endpoint, '//')
-            || filter_var($endpoint, FILTER_VALIDATE_URL)
-        ) {
-            throw new InvalidArgumentException(
-                'Invalid Odoo API endpoint.'
-            );
-        }
-
+if (
+    $endpoint === ''
+    || str_starts_with($endpoint, '//')
+    || filter_var($endpoint, FILTER_VALIDATE_URL)
+    || str_contains($endpoint, '..')
+    || str_contains($endpoint, '?')
+    || str_contains($endpoint, '#')
+) {
+    throw new InvalidArgumentException(
+        'Invalid Odoo API endpoint.'
+    );
+}
         $url = rtrim($this->baseUrl, '/')
             . '/'
             . ltrim($endpoint, '/');
