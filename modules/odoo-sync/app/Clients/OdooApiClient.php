@@ -15,19 +15,27 @@ class OdooApiClient
         private readonly OdooResponseParser $parser,
         private readonly int $timeout = 30,
     ) {
+        $scheme = parse_url($this->baseUrl, PHP_URL_SCHEME);
+
         if (
             !filter_var($this->baseUrl, FILTER_VALIDATE_URL)
-            || !in_array(parse_url($this->baseUrl, PHP_URL_SCHEME), ['http', 'https'], true)
+            || !in_array($scheme, ['http', 'https'], true)
         ) {
-            throw new InvalidArgumentException('Invalid Odoo base URL.');
+            throw new InvalidArgumentException(
+                'Invalid Odoo base URL.'
+            );
         }
 
         if (trim($this->apiKey) === '') {
-            throw new InvalidArgumentException('Odoo API key is required.');
+            throw new InvalidArgumentException(
+                'Odoo API key is required.'
+            );
         }
 
         if ($this->timeout < 1) {
-            throw new InvalidArgumentException('Odoo API timeout must be greater than zero.');
+            throw new InvalidArgumentException(
+                'Odoo API timeout must be greater than zero.'
+            );
         }
     }
 
@@ -45,7 +53,9 @@ class OdooApiClient
             || str_starts_with($endpoint, '//')
             || filter_var($endpoint, FILTER_VALIDATE_URL)
         ) {
-            throw new InvalidArgumentException('Invalid Odoo API endpoint.');
+            throw new InvalidArgumentException(
+                'Invalid Odoo API endpoint.'
+            );
         }
 
         $url = rtrim($this->baseUrl, '/')
@@ -60,6 +70,9 @@ class OdooApiClient
             ->timeout($this->timeout)
             ->get($url, $query);
 
-        return $this->parser->parse($response, $endpoint);
+        return $this->parser->parse(
+            $response,
+            $endpoint
+        );
     }
 }
