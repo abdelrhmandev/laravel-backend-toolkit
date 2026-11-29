@@ -1,5 +1,7 @@
 <?php
+
 namespace LaravelBackendToolkit\OdooSync\Clients;
+
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use LaravelBackendToolkit\OdooSync\Support\OdooResponseParser;
