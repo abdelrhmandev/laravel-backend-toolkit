@@ -16,4 +16,3 @@ return [
     'timeout' => (int) env('ODOO_API_TIMEOUT', 30),
 
 ];
-

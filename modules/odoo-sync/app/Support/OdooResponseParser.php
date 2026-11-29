@@ -13,7 +13,7 @@ class OdooResponseParser
      */
     public function parse(Response $response, string $endpoint): array
     {
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             throw new RuntimeException(
                 "Odoo API request failed for {$endpoint}. HTTP status: {$response->status()}"
             );
@@ -31,9 +31,9 @@ class OdooResponseParser
             return $this->decodeJwtPayload($data);
         }
 
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             throw new RuntimeException(
-                'Unexpected Odoo response data type: ' . gettype($data)
+                'Unexpected Odoo response data type: '.gettype($data)
             );
         }
 
@@ -56,7 +56,7 @@ class OdooResponseParser
         $padding = (4 - strlen($payload) % 4) % 4;
 
         $decoded = base64_decode(
-            $payload . str_repeat('=', $padding),
+            $payload.str_repeat('=', $padding),
             true
         );
 
@@ -68,7 +68,7 @@ class OdooResponseParser
 
         $data = json_decode($decoded, true);
 
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             throw new RuntimeException(
                 'Invalid JWT payload JSON.'
             );
@@ -76,7 +76,7 @@ class OdooResponseParser
 
         $data = $data['data'] ?? $data;
 
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             throw new RuntimeException(
                 'Invalid JWT data structure.'
             );

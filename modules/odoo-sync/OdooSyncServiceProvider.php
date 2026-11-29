@@ -16,7 +16,7 @@ class OdooSyncServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(
-            __DIR__ . '/config/odoo-sync.php',
+            __DIR__.'/config/odoo-sync.php',
             'odoo-sync'
         );
 
@@ -43,7 +43,7 @@ class OdooSyncServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->publishes([
-            __DIR__ . '/config/odoo-sync.php' => config_path('odoo-sync.php'),
+            __DIR__.'/config/odoo-sync.php' => config_path('odoo-sync.php'),
         ], 'odoo-sync-config');
     }
 }

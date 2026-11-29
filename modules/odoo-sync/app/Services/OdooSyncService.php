@@ -10,8 +10,7 @@ class OdooSyncService
 {
     public function __construct(
         private readonly OdooApiClient $client,
-    ) {
-    }
+    ) {}
 
     /**
      * Fetch data from an Odoo API endpoint.
@@ -31,4 +30,3 @@ class OdooSyncService
         return $this->client->get($endpoint, $query);
     }
 }
-

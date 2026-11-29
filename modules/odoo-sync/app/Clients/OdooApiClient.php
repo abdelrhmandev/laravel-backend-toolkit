@@ -1,8 +1,11 @@
 <?php
+
 namespace LaravelBackendToolkit\OdooSync\Clients;
+
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use LaravelBackendToolkit\OdooSync\Support\OdooResponseParser;
+
 class OdooApiClient
 {
     public function __construct(
@@ -14,8 +17,8 @@ class OdooApiClient
         $scheme = parse_url($this->baseUrl, PHP_URL_SCHEME);
 
         if (
-            !filter_var($this->baseUrl, FILTER_VALIDATE_URL)
-            || !in_array($scheme, ['http', 'https'], true)
+            ! filter_var($this->baseUrl, FILTER_VALIDATE_URL)
+            || ! in_array($scheme, ['http', 'https'], true)
         ) {
             throw new InvalidArgumentException(
                 'Invalid Odoo base URL.'
@@ -44,21 +47,21 @@ class OdooApiClient
     ): array {
         $endpoint = trim($endpoint);
 
-if (
-    $endpoint === ''
-    || str_starts_with($endpoint, '//')
-    || filter_var($endpoint, FILTER_VALIDATE_URL)
-    || str_contains($endpoint, '..')
-    || str_contains($endpoint, '?')
-    || str_contains($endpoint, '#')
-) {
-    throw new InvalidArgumentException(
-        'Invalid Odoo API endpoint.'
-    );
-}
+        if (
+            $endpoint === ''
+            || str_starts_with($endpoint, '//')
+            || filter_var($endpoint, FILTER_VALIDATE_URL)
+            || str_contains($endpoint, '..')
+            || str_contains($endpoint, '?')
+            || str_contains($endpoint, '#')
+        ) {
+            throw new InvalidArgumentException(
+                'Invalid Odoo API endpoint.'
+            );
+        }
         $url = rtrim($this->baseUrl, '/')
-            . '/'
-            . ltrim($endpoint, '/');
+            .'/'
+            .ltrim($endpoint, '/');
 
         $response = Http::withHeaders([
             'x-api-key' => $this->apiKey,
