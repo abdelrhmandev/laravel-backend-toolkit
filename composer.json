@@ -19,7 +19,7 @@
     "classmap": [
         "modules/odoo-sync/OdooSyncServiceProvider.php"
     ]
-}
+},
 
     "extra": {
         "laravel": {
