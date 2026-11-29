@@ -17,7 +17,7 @@ class OdooApiClientTest extends TestCase
         return new OdooApiClient(
             baseUrl: 'https://odoo.example.com',
             apiKey: 'test-api-key',
-            parser: new OdooResponseParser(),
+            parser: new OdooResponseParser,
             timeout: 30,
             clientType: $clientType,
         );
@@ -92,7 +92,7 @@ class OdooApiClientTest extends TestCase
         new OdooApiClient(
             baseUrl: 'invalid-url',
             apiKey: 'test-api-key',
-            parser: new OdooResponseParser(),
+            parser: new OdooResponseParser,
         );
     }
 
@@ -103,7 +103,7 @@ class OdooApiClientTest extends TestCase
         new OdooApiClient(
             baseUrl: 'https://odoo.example.com',
             apiKey: ' ',
-            parser: new OdooResponseParser(),
+            parser: new OdooResponseParser,
         );
     }
 
