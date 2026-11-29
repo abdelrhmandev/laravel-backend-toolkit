@@ -3,121 +3,63 @@
 
 namespace LaravelBackendToolkit\OdooSync\Clients;
 
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
-use RuntimeException;
+use LaravelBackendToolkit\OdooSync\Support\OdooResponseParser;
 
 class OdooApiClient
 {
     public function __construct(
         private readonly string $baseUrl,
         private readonly string $apiKey,
+        private readonly OdooResponseParser $parser,
         private readonly int $timeout = 30,
     ) {
-        if (empty($this->baseUrl) || !filter_var($this->baseUrl, FILTER_VALIDATE_URL)) {
+        if (
+            !filter_var($this->baseUrl, FILTER_VALIDATE_URL)
+            || !in_array(parse_url($this->baseUrl, PHP_URL_SCHEME), ['http', 'https'], true)
+        ) {
             throw new InvalidArgumentException('Invalid Odoo base URL.');
         }
 
-        if (empty($this->apiKey)) {
+        if (trim($this->apiKey) === '') {
             throw new InvalidArgumentException('Odoo API key is required.');
         }
+
+        if ($this->timeout < 1) {
+            throw new InvalidArgumentException('Odoo API timeout must be greater than zero.');
+        }
     }
 
-   
-public function get(
-    string $endpoint,
-    array $query = []
-): array {
-    if (
-        trim($endpoint) === ''
-        || str_starts_with($endpoint, '//')
-        || filter_var($endpoint, FILTER_VALIDATE_URL)
-    ) {
-        throw new InvalidArgumentException(
-            'Invalid Odoo API endpoint.'
-        );
-    }
-
-    $url = rtrim($this->baseUrl, '/')
-        . '/'
-        . ltrim($endpoint, '/');
-
-    $response = Http::withHeaders([
-        'x-api-key' => $this->apiKey,
-        'x-client-type' => 'dashboard',
-        'Accept' => 'application/json',
-    ])
-        ->timeout($this->timeout)
-        ->get($url, $query);
-
-    return $this->parseResponse($response, $endpoint);
-}
-
-
-    private function parseResponse(
-        Response $response,
-        string $endpoint
+    /**
+     * Send a GET request to the Odoo API.
+     */
+    public function get(
+        string $endpoint,
+        array $query = []
     ): array {
-        if (!$response->successful()) {
-            throw new RuntimeException(
-                "Odoo API request failed for {$endpoint}. HTTP status: {$response->status()}"
-            );
+        $endpoint = trim($endpoint);
+
+        if (
+            $endpoint === ''
+            || str_starts_with($endpoint, '//')
+            || filter_var($endpoint, FILTER_VALIDATE_URL)
+        ) {
+            throw new InvalidArgumentException('Invalid Odoo API endpoint.');
         }
 
-        $data = $response->json('data');
+        $url = rtrim($this->baseUrl, '/')
+            . '/'
+            . ltrim($endpoint, '/');
 
-        if ($data === null) {
-            throw new RuntimeException(
-                "Missing data field in Odoo response for {$endpoint}."
-            );
-        }
+        $response = Http::withHeaders([
+            'x-api-key' => $this->apiKey,
+            'x-client-type' => 'dashboard',
+            'Accept' => 'application/json',
+        ])
+            ->timeout($this->timeout)
+            ->get($url, $query);
 
-        if (is_string($data)) {
-            $data = $this->decodeJwtPayload($data);
-        }
-
-        if (!is_array($data)) {
-            throw new RuntimeException(
-                'Unexpected Odoo response data type.'
-            );
-        }
-
-        return $data;
-    }
-
-    private function decodeJwtPayload(string $token): array
-    {
-        $parts = explode('.', $token);
-
-        if (count($parts) !== 3) {
-            throw new InvalidArgumentException('Invalid JWT format.');
-        }
-
-        $payload = strtr($parts[1], '-_', '+/');
-        $padding = (4 - strlen($payload) % 4) % 4;
-
-        $decoded = base64_decode(
-            $payload . str_repeat('=', $padding),
-            true
-        );
-
-        if ($decoded === false) {
-            throw new RuntimeException('JWT payload decoding failed.');
-        }
-
-        $data = json_decode($decoded, true);
-
-        if (!is_array($data)) {
-            throw new RuntimeException('Invalid JWT payload JSON.');
-        }
-
-        $data = $data['data'] ?? $data;
-
-        if (!is_array($data)) {
-            throw new RuntimeException('Invalid JWT data structure.');
-        }
-
-        return $data;
+        return $this->parser->parse($response, $endpoint);
     }
 }
