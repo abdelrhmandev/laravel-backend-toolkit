@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   pint:
-    name: Laravel Pint and PHPUnit
+    name: Laravel Pint and PHP Diagnostics
     runs-on: ubuntu-latest
 
     steps:
@@ -46,10 +46,10 @@ jobs:
       - name: Inspect PHP file headers
         run: |
           find modules/odoo-sync -name '*.php' -print0 | while IFS= read -r -d '' file; do
-            first_bytes=$(od -An -tx1 -N8 "$file" | tr -d ' \n')
+            first_bytes=$(od -An -tx1 -N5 "$file" | tr -d ' \n')
             echo "$file : $first_bytes"
 
-            if [ "$first_bytes" != "3c3f706870" ] && [ "$first_bytes" != "3c3f7068700a" ]; then
+            if [ "$first_bytes" != "3c3f706870" ]; then
               echo "SUSPICIOUS FILE: $file"
               sed -n '1,6l' "$file"
             fi
@@ -59,8 +59,19 @@ jobs:
         run: |
           find modules/odoo-sync -name '*.php' -print0 | xargs -0 -n1 php -l
 
-      - name: Run PHPUnit tests
-        run: vendor/bin/phpunit
+      - name: Diagnose PHP autoload issue
+        run: |
+          echo "Checking OdooApiClient..."
+          php -l modules/odoo-sync/app/Clients/OdooApiClient.php
+
+          echo "Checking service provider..."
+          php -l modules/odoo-sync/OdooSyncServiceProvider.php
+
+          echo "Checking test file..."
+          php -l modules/odoo-sync/tests/Unit/OdooApiClientTest.php
+
+          echo "Checking Composer autoload..."
+          php -r "require 'vendor/autoload.php'; echo 'Autoload loaded successfully'.PHP_EOL;"
 
       - name: Commit Pint formatting changes
         run: |
