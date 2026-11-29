@@ -57,6 +57,10 @@ jobs:
 
       - name: Check PHP syntax
         run: |
+          echo "OdooSyncService exact bytes:"
+          od -An -tx1 -N16 modules/odoo-sync/app/Services/OdooSyncService.php
+
+          echo "Checking all PHP files:"
           find modules/odoo-sync -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: Diagnose PHP autoload issue
