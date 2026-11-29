@@ -14,9 +14,11 @@
 
 "autoload": {
     "psr-4": {
-        "LaravelBackendToolkit\\OdooSync\\": "modules/odoo-sync/app/",
-        "LaravelBackendToolkit\\OdooSync\\": "modules/odoo-sync/"
-    }
+        "LaravelBackendToolkit\\OdooSync\\": "modules/odoo-sync/app/"
+    },
+    "classmap": [
+        "modules/odoo-sync/OdooSyncServiceProvider.php"
+    ]
 }
 
     "extra": {
