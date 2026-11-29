@@ -1,3 +1,4 @@
+
 <?php
 
 namespace LaravelBackendToolkit\OdooSync\Clients;
@@ -13,6 +14,7 @@ class OdooApiClient
         private readonly string $apiKey,
         private readonly OdooResponseParser $parser,
         private readonly int $timeout = 30,
+        private readonly string $clientType = 'dashboard',
     ) {
         $scheme = parse_url($this->baseUrl, PHP_URL_SCHEME);
 
@@ -34,6 +36,12 @@ class OdooApiClient
         if ($this->timeout < 1) {
             throw new InvalidArgumentException(
                 'Odoo API timeout must be greater than zero.'
+            );
+        }
+
+        if (trim($this->clientType) === '') {
+            throw new InvalidArgumentException(
+                'Odoo client type is required.'
             );
         }
     }
@@ -59,13 +67,14 @@ class OdooApiClient
                 'Invalid Odoo API endpoint.'
             );
         }
+
         $url = rtrim($this->baseUrl, '/')
-            .'/'
-            .ltrim($endpoint, '/');
+            . '/'
+            . ltrim($endpoint, '/');
 
         $response = Http::withHeaders([
             'x-api-key' => $this->apiKey,
-            'x-client-type' => 'dashboard',
+            'x-client-type' => $this->clientType,
             'Accept' => 'application/json',
         ])
             ->timeout($this->timeout)
