@@ -57,31 +57,14 @@ jobs:
 
       - name: Check PHP syntax
         run: |
-          echo "OdooSyncService exact bytes:"
-          od -An -tx1 -N16 modules/odoo-sync/app/Services/OdooSyncService.php
-
-          echo "OdooApiClient exact bytes:"
-          od -An -tx1 -N16 modules/odoo-sync/app/Clients/OdooApiClient.php
-
-          echo "OdooApiClient first lines:"
-          sed -n '1,6l' modules/odoo-sync/app/Clients/OdooApiClient.php
-
-          echo "Checking all PHP files:"
           find modules/odoo-sync -name '*.php' -print0 | xargs -0 -n1 php -l
 
-      - name: Diagnose PHP autoload issue
+      - name: Verify Composer autoload
         run: |
-          echo "Checking OdooApiClient..."
-          php -l modules/odoo-sync/app/Clients/OdooApiClient.php
-
-          echo "Checking service provider..."
-          php -l modules/odoo-sync/OdooSyncServiceProvider.php
-
-          echo "Checking test file..."
-          php -l modules/odoo-sync/tests/Unit/OdooApiClientTest.php
-
-          echo "Checking Composer autoload..."
           php -r "require 'vendor/autoload.php'; echo 'Autoload loaded successfully'.PHP_EOL;"
+
+      - name: Run PHPUnit tests
+        run: vendor/bin/phpunit
 
       - name: Commit Pint formatting changes
         run: |
