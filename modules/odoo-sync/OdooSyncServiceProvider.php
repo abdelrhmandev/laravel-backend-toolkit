@@ -30,6 +30,10 @@ class OdooSyncServiceProvider extends ServiceProvider
                     apiKey: (string) config('odoo-sync.api_key'),
                     parser: $app->make(OdooResponseParser::class),
                     timeout: (int) config('odoo-sync.timeout', 30),
+                    clientType: (string) config(
+                        'odoo-sync.client_type',
+                        'dashboard'
+                    ),
                 );
             }
         );
