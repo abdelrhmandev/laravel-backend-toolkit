@@ -24,24 +24,36 @@ class OdooApiClient
         }
     }
 
-    public function get(
-        string $endpoint,
-        array $query = []
-    ): array {
-        $url = rtrim($this->baseUrl, '/')
-            . '/'
-            . ltrim($endpoint, '/');
-
-        $response = Http::withHeaders([
-            'x-api-key' => $this->apiKey,
-            'x-client-type' => 'dashboard',
-            'Accept' => 'application/json',
-        ])
-            ->timeout($this->timeout)
-            ->get($url, $query);
-
-        return $this->parseResponse($response, $endpoint);
+   
+public function get(
+    string $endpoint,
+    array $query = []
+): array {
+    if (
+        trim($endpoint) === ''
+        || str_starts_with($endpoint, '//')
+        || filter_var($endpoint, FILTER_VALIDATE_URL)
+    ) {
+        throw new InvalidArgumentException(
+            'Invalid Odoo API endpoint.'
+        );
     }
+
+    $url = rtrim($this->baseUrl, '/')
+        . '/'
+        . ltrim($endpoint, '/');
+
+    $response = Http::withHeaders([
+        'x-api-key' => $this->apiKey,
+        'x-client-type' => 'dashboard',
+        'Accept' => 'application/json',
+    ])
+        ->timeout($this->timeout)
+        ->get($url, $query);
+
+    return $this->parseResponse($response, $endpoint);
+}
+
 
     private function parseResponse(
         Response $response,
