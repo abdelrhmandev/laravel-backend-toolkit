@@ -69,8 +69,8 @@ class OdooApiClient
         }
 
         $url = rtrim($this->baseUrl, '/')
-            . '/'
-            . ltrim($endpoint, '/');
+            .'/'
+            .ltrim($endpoint, '/');
 
         $response = Http::withHeaders([
             'x-api-key' => $this->apiKey,
