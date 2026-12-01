@@ -1,3 +1,4 @@
+
 {
     "name": "abdelrhmandev/laravel-backend-toolkit",
     "description": "A collection of reusable backend modules for Laravel applications.",
@@ -8,16 +9,24 @@
         "illuminate/http": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0"
     },
-"require-dev": {
-    "laravel/pint": "^1.0",
-    "phpunit/phpunit": "^11.0",
-    "orchestra/testbench": "^10.0|^11.0"
-},
-"autoload-dev": {
-    "psr-4": {
-        "LaravelBackendToolkit\\OdooSync\\Tests\\": "modules/odoo-sync/tests/"
-    }
-},
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "phpunit/phpunit": "^11.0",
+        "orchestra/testbench": "^10.0|^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LaravelBackendToolkit\\OdooSync\\": [
+                "modules/odoo-sync/",
+                "modules/odoo-sync/app/"
+            ]
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LaravelBackendToolkit\\OdooSync\\Tests\\": "modules/odoo-sync/tests/"
+        }
+    },
     "extra": {
         "laravel": {
             "providers": [
