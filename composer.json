@@ -1,8 +1,8 @@
-
 {
     "name": "abdelrhmandev/laravel-backend-toolkit",
     "description": "A collection of reusable backend modules for Laravel applications.",
     "type": "library",
+    "license": "MIT",
     "require": {
         "php": "^8.2",
         "illuminate/http": "^12.0|^13.0",
