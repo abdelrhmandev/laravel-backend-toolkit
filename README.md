@@ -34,10 +34,21 @@ Features:
 
 ## Installation
 
-Install the package through Composer:
+Add the package repository to your application's `composer.json`:
+
+```json
+"repositories": [
+    {
+        "type": "vcs",
+        "url": "https://github.com/abdelrhmandev/laravel-backend-toolkit"
+    }
+]
+```
+
+Then install the package:
 
 ```bash
-composer require abdelrhmandev/laravel-backend-toolkit
+composer require abdelrhmandev/laravel-backend-toolkit:dev-main
 ```
 
 Laravel package auto-discovery registers the service provider automatically.
