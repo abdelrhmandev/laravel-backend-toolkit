@@ -2,6 +2,7 @@
 
 namespace LaravelBackendToolkit\OdooSync\Tests\Unit;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use LaravelBackendToolkit\OdooSync\Clients\OdooApiClient;
@@ -146,7 +147,7 @@ class OdooApiClientTest extends TestCase
     {
         Http::fake([
             'odoo.example.com/*' => function () {
-                throw new \Illuminate\Http\Client\ConnectionException(
+                throw new ConnectionException(
                     'Connection failed.'
                 );
             },
@@ -155,7 +156,7 @@ class OdooApiClientTest extends TestCase
         $client = $this->makeClient();
 
         $this->expectException(
-            \Illuminate\Http\Client\ConnectionException::class
+            ConnectionException::class
         );
 
         $client->get('api/v1/brand');

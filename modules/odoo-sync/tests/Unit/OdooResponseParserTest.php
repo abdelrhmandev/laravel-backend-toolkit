@@ -50,7 +50,7 @@ class OdooResponseParserTest extends TestCase
 
         $payload = rtrim(strtr($payload, '+/', '-_'), '=');
 
-        $token = 'header.' . $payload . '.signature';
+        $token = 'header.'.$payload.'.signature';
 
         Http::fake([
             '*' => Http::response([
@@ -123,7 +123,7 @@ class OdooResponseParserTest extends TestCase
 
         Http::fake([
             '*' => Http::response([
-                'data' => 'header.' . $payload . '.signature',
+                'data' => 'header.'.$payload.'.signature',
             ], 200),
         ]);
 
@@ -134,7 +134,6 @@ class OdooResponseParserTest extends TestCase
 
         $this->parser->parse($response, 'api/v1/brand');
     }
-
 
     public function test_it_rejects_unexpected_data_type(): void
     {
@@ -179,7 +178,7 @@ class OdooResponseParserTest extends TestCase
 
         Http::fake([
             '*' => Http::response([
-                'data' => 'header.' . $payload . '.signature',
+                'data' => 'header.'.$payload.'.signature',
             ], 200),
         ]);
 

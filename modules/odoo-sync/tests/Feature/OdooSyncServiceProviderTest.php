@@ -68,6 +68,7 @@ class OdooSyncServiceProviderTest extends TestCase
         $this->assertInstanceOf(OdooSyncService::class, $first);
         $this->assertSame($first, $second);
     }
+
     public function test_it_publishes_package_configuration(): void
     {
         $this->artisan('vendor:publish', [
