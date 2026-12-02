@@ -50,7 +50,7 @@ class OdooResponseParserTest extends TestCase
 
         $payload = rtrim(strtr($payload, '+/', '-_'), '=');
 
-        $token = 'header.'.$payload.'.signature';
+        $token = 'header.' . $payload . '.signature';
 
         Http::fake([
             '*' => Http::response([
@@ -123,7 +123,7 @@ class OdooResponseParserTest extends TestCase
 
         Http::fake([
             '*' => Http::response([
-                'data' => 'header.'.$payload.'.signature',
+                'data' => 'header.' . $payload . '.signature',
             ], 200),
         ]);
 
@@ -133,5 +133,63 @@ class OdooResponseParserTest extends TestCase
         $this->expectExceptionMessage('Invalid JWT payload JSON');
 
         $this->parser->parse($response, 'api/v1/brand');
+    }
+
+
+    public function test_it_rejects_unexpected_data_type(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'data' => 123,
+            ], 200),
+        ]);
+
+        $response = Http::get('https://odoo.example.com/api/v1/brand');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unexpected Odoo response data type: integer');
+
+        $this->parser->parse($response, 'api/v1/brand');
+    }
+
+    public function test_it_rejects_invalid_jwt_base64_payload(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'data' => 'header.@@@@.signature',
+            ], 200),
+        ]);
+
+        $response = Http::get('https://odoo.example.com/api/v1/brand');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('JWT payload decoding failed');
+
+        $this->parser->parse($response, 'api/v1/brand');
+    }
+
+    public function test_it_accepts_jwt_payload_without_nested_data_key(): void
+    {
+        $payload = base64_encode(json_encode([
+            'id' => 1,
+            'name' => 'Brand A',
+        ]));
+
+        $payload = rtrim(strtr($payload, '+/', '-_'), '=');
+
+        Http::fake([
+            '*' => Http::response([
+                'data' => 'header.' . $payload . '.signature',
+            ], 200),
+        ]);
+
+        $response = Http::get('https://odoo.example.com/api/v1/brand');
+
+        $result = $this->parser->parse($response, 'api/v1/brand');
+
+        $this->assertSame([
+            'id' => 1,
+            'name' => 'Brand A',
+        ], $result);
     }
 }

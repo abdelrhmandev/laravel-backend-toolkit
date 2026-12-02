@@ -114,4 +114,57 @@ class OdooApiClientTest extends TestCase
 
         $client->get('https://malicious.example.com/api');
     }
+
+    public function test_it_rejects_an_invalid_timeout(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new OdooApiClient(
+            baseUrl: 'https://odoo.example.com',
+            apiKey: 'test-api-key',
+            parser: new OdooResponseParser,
+            timeout: 0,
+        );
+    }
+
+    public function test_it_handles_http_error_responses(): void
+    {
+        Http::fake([
+            'odoo.example.com/*' => Http::response([
+                'message' => 'Unauthorized',
+            ], 401),
+        ]);
+
+        $client = $this->makeClient();
+
+        $this->expectException(\RuntimeException::class);
+
+        $client->get('api/v1/brand');
+    }
+
+    public function test_it_handles_connection_failures(): void
+    {
+        Http::fake([
+            'odoo.example.com/*' => function () {
+                throw new \Illuminate\Http\Client\ConnectionException(
+                    'Connection failed.'
+                );
+            },
+        ]);
+
+        $client = $this->makeClient();
+
+        $this->expectException(
+            \Illuminate\Http\Client\ConnectionException::class
+        );
+
+        $client->get('api/v1/brand');
+    }
+
+    public function test_it_rejects_an_empty_client_type(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->makeClient(' ');
+    }
 }

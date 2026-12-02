@@ -68,4 +68,15 @@ class OdooSyncServiceProviderTest extends TestCase
         $this->assertInstanceOf(OdooSyncService::class, $first);
         $this->assertSame($first, $second);
     }
+    public function test_it_publishes_package_configuration(): void
+    {
+        $this->artisan('vendor:publish', [
+            '--tag' => 'odoo-sync-config',
+            '--force' => true,
+        ])->assertExitCode(0);
+
+        $this->assertFileExists(
+            config_path('odoo-sync.php')
+        );
+    }
 }

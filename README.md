@@ -1,8 +1,8 @@
 # Laravel Backend Toolkit
 
-A collection of reusable Laravel backend components and practical implementation examples designed to address common real-world backend development challenges.
+A collection of reusable backend components and practical implementation patterns for Laravel applications.
 
-The toolkit currently includes an **Odoo Sync** module for integrating Laravel applications with Odoo APIs, with a focus on clean architecture, reusable services, configurable API clients, and testability.
+The toolkit currently includes an **Odoo Sync** module for integrating Laravel applications with Odoo APIs. It focuses on clean architecture, configurable HTTP communication, reusable services, and automated testing.
 
 ## Goals
 
@@ -11,24 +11,73 @@ The toolkit currently includes an **Odoo Sync** module for integrating Laravel a
 - Simplify API communication and data synchronization.
 - Promote maintainable, testable, and extensible backend code.
 
+## Requirements
+
+- PHP 8.2 or higher.
+- Laravel 12 or Laravel 13.
+
 ## Current Modules
 
 ### Odoo Sync
 
 A reusable Laravel module for communicating with Odoo APIs.
 
-Key features:
+Features:
 
 - Configurable Odoo API client.
 - Centralized HTTP communication.
-- Response parsing.
+- Configurable request timeout and client type.
+- API response parsing, including JWT payload decoding.
 - Laravel service container integration.
+- Configuration publishing.
 - Unit and feature tests.
 
-## Requirements
+## Installation
 
-- PHP 8.2 or higher.
-- Laravel 12 or Laravel 13.
+Install the package through Composer:
+
+```bash
+composer require abdelrhmandev/laravel-backend-toolkit
+```
+
+Laravel package auto-discovery registers the service provider automatically.
+
+## Configuration
+
+Publish the package configuration:
+
+```bash
+php artisan vendor:publish --tag=odoo-sync-config
+```
+
+Add the following variables to your `.env` file:
+
+```env
+ODOO_API_BASE_URL=https://your-odoo-api-url.com
+ODOO_API_KEY=your-api-key
+ODOO_API_TIMEOUT=30
+ODOO_API_CLIENT_TYPE=dashboard
+```
+
+## Usage
+
+Resolve the service through Laravel's service container:
+
+```php
+use LaravelBackendToolkit\OdooSync\Services\OdooSyncService;
+
+$odoo = app(OdooSyncService::class);
+
+$data = $odoo->fetch('api/v1/brand');
+```
+
+You can also pass query parameters:
+
+```php
+$data = $odoo->fetch('api/v1/brand', [
+    'page' => 1,
+]);
+```
 
 ## Testing
 
@@ -40,8 +89,6 @@ Run the test suite:
 vendor/bin/phpunit
 ```
 
-## Project Status
+## License
 
-This project is under active development. The current release focuses on establishing a reusable foundation for Laravel backend integrations.
-
-More modules and implementation examples may be added over time.
+This project is licensed under the MIT License.
